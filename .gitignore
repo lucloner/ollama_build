@@ -1,0 +1,18 @@
+# Build trees and generated artefacts - all rebuildable from the vendored
+# sources, and far too large to track.
+v0/openblas-build/
+v0/openblas-out/
+v0/ollama/build/
+v0/logs/
+
+# Convenience copies that scripts can recreate
+v0/openblas-mlx/
+
+# Transient logs written by helper scripts
+v0/*.log
+v0/.final.log
+
+# Editor / tooling state
+.vscode/
+*.swp
+*~
