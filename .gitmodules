@@ -12,7 +12,7 @@
 	url = https://github.com/ml-explore/mlx.git
 [submodule "v0/mlx-c"]
 	path = v0/mlx-c
-	url = https://github.com/lucloiner/mlx-c.git
+	url = https://github.com/lucloner/mlx-c.git
 [submodule "v0/llama.cpp"]
 	path = v0/llama.cpp
 	url = https://github.com/lucloner/llama.cpp.git
