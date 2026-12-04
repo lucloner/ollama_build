@@ -4,16 +4,24 @@ v0/openblas-build/
 v0/openblas-out/
 v0/ollama/build/
 v0/logs/
+v9/openblas-build/
+v9/openblas-out/
+v9/ollama/build/
+v9/logs/
 
 # Staged build output (ollama.exe + lib/ollama payload)
 v0/out/
+v9/out/
 
 # Convenience copies that scripts can recreate
 v0/openblas-mlx/
+v9/openblas-mlx/
 
 # Transient logs written by helper scripts
 v0/*.log
 v0/.final.log
+v9/*.log
+v9/.final.log
 
 # Editor / tooling state
 .vscode/

@@ -56,6 +56,28 @@ REM Keep the two backends discoverable and point at the shared model store.
 set "OLLAMA_HOST=127.0.0.1:%PORT%"
 set "OLLAMA_MODELS=%MODELS%"
 set "OLLAMA_KEEP_ALIVE=10m"
+set "OLLAMA_CLOUD=1"
+set "OLLAMA_NO_CLOUD="
+set "OLLAMA_HOST=0.0.0.0:11434"
+set "OLLAMA_NUM_PARALLEL=1"
+set "OLLAMA_FLASH_ATTENTION=1"
+set "OLLAMA_KV_CACHE_TYPE=q8_0"
+set "OLLAMA_SCHED_SPREAD=1"
+set "OLLAMA_CONTEXT_LENGTH=262144"
+set "CUDA_DEVICE_MAX_CONNECTIONS=16"
+
+set "OLLAMA_MAX_LOADED_MODELS=2"
+
+set "LLAMA_ARG_UNIFY_KV=1"
+set "LLAMA_ARG_KV_UNIFIED=1"
+set "LLAMA_ARG_CACHE_IDLE_SLOTS=1"
+set "LLAMA_ARG_CACHE_RAM=-1"
+
+@REM  set "LLAMA_ARG_CTX_CHECKPOINTS=64"
+@REM  set "LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT=2048"
+@REM  set "LLAMA_ARG_SPLIT_MODE=tensor"
+
+@REM  set "OLLAMA_MLX_TENSOR_PARALLEL=2"
 
 REM Run in the foreground so Ctrl+C stops it and any startup error is visible.
 REM Output is teed to a log without a pipeline, so Ctrl+C still reaches the

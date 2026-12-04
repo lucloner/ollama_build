@@ -28,3 +28,34 @@
 [submodule "v0/dlfcn-win32"]
 	path = v0/dlfcn-win32
 	url = https://github.com/dlfcn-win32/dlfcn-win32.git
+
+[submodule "v9/ollama"]
+	path = v9/ollama
+	url = https://github.com/lucloner/ollama
+[submodule "v9/openblas"]
+	path = v9/openblas
+	url = https://github.com/OpenMathLib/OpenBLAS/
+[submodule "v9/NVTX"]
+	path = v9/NVTX
+	url = https://github.com/NVIDIA/NVTX.git
+[submodule "v9/mlx"]
+	path = v9/mlx
+	url = https://github.com/ml-explore/mlx.git
+[submodule "v9/mlx-c"]
+	path = v9/mlx-c
+	url = https://github.com/lucloner/mlx-c.git
+[submodule "v9/llama.cpp"]
+	path = v9/llama.cpp
+	url = https://github.com/lucloner/llama.cpp.git
+[submodule "v9/cudnn-frontend"]
+	path = v9/cudnn-frontend
+	url = https://github.com/NVIDIA/cudnn-frontend.git
+[submodule "v9/cutlas"]
+	path = v9/cutlas
+	url = https://github.com/lucloner/cutlass.git
+[submodule "v9/fmt"]
+	path = v9/fmt
+	url = https://github.com/fmtlib/fmt.git
+[submodule "v9/dlfcn-win32"]
+	path = v9/dlfcn-win32
+	url = https://github.com/dlfcn-win32/dlfcn-win32.git
