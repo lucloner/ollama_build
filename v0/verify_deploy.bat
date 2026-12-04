@@ -3,7 +3,7 @@ REM Final verification of the deployed v0 build.
 setlocal
 call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" >nul 2>&1
 
-set "DEPLOY=D:\Model\ollama_opt_v0"
+set "DEPLOY=D:\src\ollama_build\v0\out"
 set "OK=0"
 
 echo ============================================================

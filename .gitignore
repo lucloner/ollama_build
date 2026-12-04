@@ -5,6 +5,9 @@ v0/openblas-out/
 v0/ollama/build/
 v0/logs/
 
+# Staged build output (ollama.exe + lib/ollama payload)
+v0/out/
+
 # Convenience copies that scripts can recreate
 v0/openblas-mlx/
 

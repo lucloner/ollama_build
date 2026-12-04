@@ -12,7 +12,7 @@ for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":11434" ^| findstr "LISTENIN
 
 echo.
 echo === candidate exe paths ===
-if exist "D:\Model\ollama_opt_v0\ollama.exe" echo   D:\Model\ollama_opt_v0\ollama.exe
+if exist "D:\src\ollama_build\v0\out\ollama.exe" echo   D:\src\ollama_build\v0\out\ollama.exe
 if exist "D:\Model\ollama_opt_v9\ollama.exe" echo   D:\Model\ollama_opt_v9\ollama.exe
 
 echo.

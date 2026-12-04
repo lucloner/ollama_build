@@ -30,7 +30,7 @@ set "ROOT=D:\src\ollama_build\v0"
 set "SRC=%ROOT%\ollama"
 set "BUILDDIR=%SRC%\build"
 set "LOGDIR=%ROOT%\logs"
-set "DEPLOY=D:\Model\ollama_opt_v0"
+set "DEPLOY=%ROOT%\out"
 
 set "LLAMA_SRC=%ROOT%\llama.cpp"
 set "MLX_SRC=%ROOT%\mlx"
@@ -75,6 +75,39 @@ set "CMAKE_GENERATOR=Ninja"
 set "OLLAMA_LLAMA_CPP_SOURCE=%LLAMA_SRC%"
 set "OLLAMA_MLX_SOURCE=%MLX_SRC%"
 set "OLLAMA_MLX_C_SOURCE=%MLXC_SRC%"
+
+REM --- apply Ollama's llama.cpp compat patch --------------------------------
+REM local.cmake passes -DOLLAMA_LLAMA_CPP_SKIP_COMPAT_PATCH=ON whenever a
+REM local llama.cpp tree is used (it refuses to modify a developer's checkout),
+REM and llama/server/CMakeLists.txt only links the compat sources in that case
+REM without inserting the call sites. The result is that Ollama-specific GGUF
+REM architectures are never remapped -- notably "gptoss", which llama.cpp
+REM knows as "gpt-oss", so `ollama run gpt-oss:20b` dies with
+REM   unknown model architecture: 'gptoss'
+REM Apply the hook patch here instead, so the tree really is "already prepared"
+REM as SKIP_COMPAT_PATCH assumes. git apply --check keeps it idempotent.
+set "COMPAT_PATCH=%SRC%\llama\compat\001-llama-cpp-hooks.patch"
+if not exist "%COMPAT_PATCH%" (
+  echo ERROR: compat patch not found at %COMPAT_PATCH%
+  exit /b 1
+)
+pushd "%LLAMA_SRC%"
+git apply --check "%COMPAT_PATCH%" >nul 2>&1
+if errorlevel 1 (
+  REM Either already applied, or the patch no longer fits this llama.cpp.
+  findstr /C:"llama-ollama-compat.h" src\llama-model-loader.cpp >nul 2>&1
+  if errorlevel 1 (
+    echo ERROR: compat patch neither applies nor is already present
+    popd
+    exit /b 1
+  )
+  echo   compat patch : already applied
+) else (
+  git apply "%COMPAT_PATCH%"
+  if errorlevel 1 (echo ERROR: compat patch failed & popd & exit /b 1)
+  echo   compat patch : applied ^(enables gptoss/qwen35/... arch remapping^)
+)
+popd
 
 echo   root     : %ROOT%
 echo   source   : %SRC%
@@ -229,24 +262,12 @@ echo.
 echo ============================================================
 echo  [6/7] Deploying to %DEPLOY%
 echo ============================================================
-REM The target may already hold a working install. /MIR deletes anything not in
-REM the source, so back up first.
-if exist "%DEPLOY%\ollama.exe" (
-  set "STAMP=!DATE:/=-!_!TIME::=-!"
-  set "STAMP=!STAMP: =_!"
-  set "BACKUP=%DEPLOY%_backup_!STAMP!"
-  echo   existing install found - backing up to !BACKUP!
-  robocopy "%DEPLOY%" "!BACKUP!" /E /NFL /NDL /NJH /NJS /nc /ns /np >nul
-  if errorlevel 8 (
-    echo ERROR: backup of existing install failed - refusing to overwrite
-    exit /b 1
-  )
-  echo   backup OK
-)
-
-if not exist "%DEPLOY%" mkdir "%DEPLOY%" 2>nul
-if not exist "%DEPLOY%" (
-  echo ERROR: cannot create %DEPLOY%
+REM v0\out is a clean staging dir owned by this build, so it is simply
+REM recreated each run rather than backed up like the old external target.
+if exist "%DEPLOY%" rmdir /s /q "%DEPLOY%"
+mkdir "%DEPLOY%\lib\ollama" 2>nul
+if not exist "%DEPLOY%\lib\ollama" (
+  echo ERROR: cannot create %DEPLOY%\lib\ollama
   exit /b 1
 )
 

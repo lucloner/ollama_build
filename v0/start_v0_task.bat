@@ -4,7 +4,7 @@ REM scheduled task. Start-Process and `start /min` both die with the parent
 REM shell in this harness; schtasks runs under the Task Scheduler service.
 setlocal
 
-set "OLLAMA=D:\Model\ollama_opt_v0\ollama.exe"
+set "OLLAMA=D:\src\ollama_build\v0\out\ollama.exe"
 set "LOGDIR=D:\src\ollama_build\v0\logs"
 set "RUNNER=%LOGDIR%\run_v0_detached.bat"
 set "TASK=ollama-v0-verify"

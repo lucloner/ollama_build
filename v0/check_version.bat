@@ -3,7 +3,7 @@ REM Confirm the version string is actually embedded in the deployed binary,
 REM and show how `ollama --version` really behaves in this build.
 setlocal
 
-set "EXE=D:\Model\ollama_opt_v0\ollama.exe"
+set "EXE=D:\src\ollama_build\v0\out\ollama.exe"
 
 echo === searching binary for version string ===
 findstr /C:"0.40.20-rc1-7-g83931ae-dirty" "%EXE%" >nul 2>&1

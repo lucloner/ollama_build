@@ -29,7 +29,7 @@ where gcc.exe   >nul 2>&1 && (echo OK   gcc)    || (echo FAIL gcc & set SRC_OK=0
 echo.
 echo === target deploy dir ===
 if exist "D:\Model" (echo OK   D:\Model exists) else (echo NOTE D:\Model will be created)
-if exist "D:\Model\ollama_opt_v0" (echo NOTE deploy dir already exists - will be mirrored over) else (echo OK   deploy dir will be created)
+if exist "D:\src\ollama_build\v0\out" (echo NOTE deploy dir already exists - will be mirrored over) else (echo OK   deploy dir will be created)
 
 echo.
 if "%SRC_OK%"=="1" (echo === PREFLIGHT PASS ===) else (echo === PREFLIGHT FAIL ===)

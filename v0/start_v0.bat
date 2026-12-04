@@ -4,7 +4,7 @@ REM RedirectStandardOutput blocks until the child exits, which never happens
 REM for a long-running server).
 setlocal
 
-set "OLLAMA=D:\Model\ollama_opt_v0\ollama.exe"
+set "OLLAMA=D:\src\ollama_build\v0\out\ollama.exe"
 
 if not exist "%OLLAMA%" (echo ERROR: exe not found & exit /b 1)
 
