@@ -94,6 +94,16 @@ set "LLAMA_ARG_CACHE_IDLE_SLOTS=1"
 set "LLAMA_ARG_CACHE_RAM=-1"
 set "LLAMA_ARG_CTX_CHECKPOINTS=64"
 set "LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT=2048"
+
+REM Tensor split for the llama.cpp path. Ollama falls back to layer split for
+REM architectures llama.cpp cannot shard that way, so this stays on for the
+REM whole process tree.
+REM
+REM The variable is inherited by every llama-server this process tree starts.
+REM A different ollama client that reaches this server over the shared port
+REM gets the same setting, so an architecture that cannot use tensor split
+REM would fail to load. Ollama now names the fallback mode on the command
+REM line for those architectures.
 set "LLAMA_ARG_SPLIT_MODE=tensor"
 
 set "OLLAMA_MLX_TENSOR_PARALLEL=2"
