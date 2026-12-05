@@ -40,7 +40,8 @@
 	url = https://github.com/NVIDIA/NVTX.git
 [submodule "v9/mlx"]
 	path = v9/mlx
-	url = https://github.com/ml-explore/mlx.git
+	url = https://github.com/lucloner/mlx.git
+	branch = lucloner/mlx-v0.32.5-windows-nccl
 [submodule "v9/mlx-c"]
 	path = v9/mlx-c
 	url = https://github.com/lucloner/mlx-c.git

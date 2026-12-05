@@ -24,6 +24,22 @@ REM      writing version.cpp.obj, so the link fails with LNK1181.
 REM    * OpenBLAS via junction - MLX declares it as a URL download and
 REM      local.cmake does not forward its source-dir override.
 REM ============================================================================
+REM ???????????? broken encoding
+REM Self-heal: cmd.exe reads .bat files in the console OEM code page (936 on
+REM this host), not UTF-8. A single UTF-8 CJK character anywhere in this
+REM file makes cmd reject it with "file format is not valid" / "??????????????????",
+REM and LF-only line endings break parenthesised blocks. Editors that save
+REM in UTF-8 or Unix style reintroduce both, so repair the file before doing
+REM anything else. Python is already required later in this build, so using
+REM it here costs nothing.
+set "SELF=%~f0"
+if exist "%SELF%" (
+  where python >nul 2>&1
+  if not errorlevel 1 (
+    python "%~dp0scripts\fix_bat_encoding.py" >nul 2>&1
+  )
+)
+
 setlocal EnableDelayedExpansion
 
 set "ROOT=D:\src\ollama_build\v9"
@@ -43,6 +59,12 @@ set "FMT_SRC=%ROOT%\fmt"
 set "NVTX_SRC=%ROOT%\NVTX"
 set "CUDNNFE_SRC=%ROOT%\cudnn-frontend"
 set "DLFCN_SRC=%ROOT%\dlfcn-win32"
+REM Windows NCCL for the MLX distributed backend (NVIDIA/nccl PR #1922 build).
+REM The MLX side needs nccl.h to compile the NCCL backend and nccl.lib to link
+REM it; nccl.dll must sit next to mlx.dll at runtime.
+set "NCCL_SRC=D:\src\nccl-windows-pr1922"
+set "NCCL_INCLUDE_DIR=%NCCL_SRC%\build_win\include"
+set "NCCL_LIB_DIR=%NCCL_SRC%\build_win\lib"
 
 if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 
@@ -76,7 +98,7 @@ set "OLLAMA_LLAMA_CPP_SOURCE=%LLAMA_SRC%"
 set "OLLAMA_MLX_SOURCE=%MLX_SRC%"
 set "OLLAMA_MLX_C_SOURCE=%MLXC_SRC%"
 
-REM --- apply Ollama's llama.cpp compat patch --------------------------------
+REM --- apply Ollama's llama.cpp compat patches -------------------------------
 REM local.cmake passes -DOLLAMA_LLAMA_CPP_SKIP_COMPAT_PATCH=ON whenever a
 REM local llama.cpp tree is used (it refuses to modify a developer's checkout),
 REM and llama/server/CMakeLists.txt only links the compat sources in that case
@@ -86,26 +108,39 @@ REM knows as "gpt-oss", so `ollama run gpt-oss:20b` dies with
 REM   unknown model architecture: 'gptoss'
 REM Apply the hook patch here instead, so the tree really is "already prepared"
 REM as SKIP_COMPAT_PATCH assumes. git apply --check keeps it idempotent.
-set "COMPAT_PATCH=%SRC%\llama\compat\001-llama-cpp-hooks.patch"
-if not exist "%COMPAT_PATCH%" (
-  echo ERROR: compat patch not found at %COMPAT_PATCH%
+REM
+REM Every *.patch under llama\compat is applied, in numeric filename order, the
+REM same order compat.cmake uses. That covers:
+REM   001-llama-cpp-hooks.patch  - gptoss/qwen35/... architecture remapping
+REM   002-local-features.patch   - Windows CTRL_CLOSE_EVENT handling and the
+REM                                 NVLink traffic statistics (see the v9 work
+REM                                 plan doc, section 1.11.2)
+REM
+REM NOTE: keep this file pure ASCII. cmd.exe reads .bat files in the OEM code
+REM page (936 here), so a UTF-8 CJK character in a comment makes the whole
+REM script fail with "file format is not valid".
+set "COMPAT_DIR=%SRC%\llama\compat"
+if not exist "%COMPAT_DIR%\001-llama-cpp-hooks.patch" (
+  echo ERROR: compat patch directory is missing or incomplete: %COMPAT_DIR%
   exit /b 1
 )
 pushd "%LLAMA_SRC%"
-git apply --check "%COMPAT_PATCH%" >nul 2>&1
-if errorlevel 1 (
-  REM Either already applied, or the patch no longer fits this llama.cpp.
-  findstr /C:"llama-ollama-compat.h" src\llama-model-loader.cpp >nul 2>&1
+for %%P in ("%COMPAT_DIR%\*.patch") do (
+  git apply --check "%%~fP" >nul 2>&1
   if errorlevel 1 (
-    echo ERROR: compat patch neither applies nor is already present
-    popd
-    exit /b 1
+    REM Either already applied, or the patch no longer fits this llama.cpp.
+    git apply --reverse --check "%%~fP" >nul 2>&1
+    if errorlevel 1 (
+      echo ERROR: patch neither applies nor is already present: %%~nxP
+      popd
+      exit /b 1
+    )
+    echo   compat patch : %%~nxP already applied
+  ) else (
+    git apply "%%~fP"
+    if errorlevel 1 (echo ERROR: patch failed: %%~nxP & popd & exit /b 1)
+    echo   compat patch : %%~nxP applied
   )
-  echo   compat patch : already applied
-) else (
-  git apply "%COMPAT_PATCH%"
-  if errorlevel 1 (echo ERROR: compat patch failed & popd & exit /b 1)
-  echo   compat patch : applied ^(enables gptoss/qwen35/... arch remapping^)
 )
 popd
 
@@ -132,6 +167,9 @@ if not exist "%FMT_SRC%\CMakeLists.txt"      set "MISS=1" & echo   MISSING fmt  
 if not exist "%NVTX_SRC%\c\CMakeLists.txt"   set "MISS=1" & echo   MISSING NVTX          %NVTX_SRC%
 if not exist "%CUDNNFE_SRC%\CMakeLists.txt"  set "MISS=1" & echo   MISSING cudnn-frontend %CUDNNFE_SRC%
 if not exist "%DLFCN_SRC%\CMakeLists.txt"    set "MISS=1" & echo   MISSING dlfcn-win32   %DLFCN_SRC%
+if not exist "%NCCL_INCLUDE_DIR%\nccl.h"    set "MISS=1" & echo   MISSING nccl.h         %NCCL_INCLUDE_DIR%
+if not exist "%NCCL_LIB_DIR%\nccl.lib"      set "MISS=1" & echo   MISSING nccl.lib       %NCCL_LIB_DIR%
+if not exist "%NCCL_LIB_DIR%\nccl.dll"      set "MISS=1" & echo   MISSING nccl.dll       %NCCL_LIB_DIR%
 if defined MISS (echo ERROR: vendored sources incomplete & exit /b 1)
 
 if not exist "%CUDA_PATH%\bin\nvcc.exe" (echo ERROR: CUDA v13.3 nvcc not found & exit /b 1)
@@ -171,6 +209,58 @@ for %%D in (openblas json cccl fmt nvtx3 cudnn dlfcn-win32) do (
   )
 )
 
+REM The MLX nested build decides at configure time whether the NCCL backend
+REM is available. If it was configured before the NCCL arguments were added,
+REM the cache has no NCCL_* entries and find_package(NCCL) stays false, so the
+REM build silently compiles no_nccl.cpp and tensor parallel is unavailable at
+REM runtime. Dropping just the cache (the object files stay) forces a
+REM re-configure that finds NCCL, while keeping the build incremental.
+if exist "%BUILDDIR%\mlx_cuda_v13\CMakeCache.txt" (
+  findstr "NCCL_LIBRARIES" "%BUILDDIR%\mlx_cuda_v13\CMakeCache.txt" >nul 2>&1
+  if errorlevel 1 (
+    echo   clearing MLX cache (no NCCL detected yet)
+    del /f /q "%BUILDDIR%\mlx_cuda_v13\CMakeCache.txt" >nul 2>&1
+  )
+)
+
+REM This v9 tree was cloned from the v0 tree, so the build directory can still
+REM carry v0's CMake cache. A cache whose CMAKE_HOME_DIRECTORY points at a
+REM different source tree makes cmake -B/-S fail with
+REM   "The source ... does not match the source ... used to generate cache"
+REM and the nested ExternalProject trees (llama-server-cuda_v13, ...) would
+REM keep compiling the v0 sources. Drop such a tree and reconfigure from
+REM scratch. Only the cache is inspected; a clean tree is left alone so an
+REM incremental build still works.
+set "STALE_BUILD=0"
+if exist "%BUILDDIR%\CMakeCache.txt" (
+  findstr "CMAKE_HOME_DIRECTORY:INTERNAL=D:/src/ollama_build/v0/" "%BUILDDIR%\CMakeCache.txt" >nul 2>&1
+  if not errorlevel 1 set "STALE_BUILD=1"
+)
+if exist "%BUILDDIR%\llama-server-cuda_v13\CMakeCache.txt" (
+  findstr "CMAKE_HOME_DIRECTORY:INTERNAL=D:/src/ollama_build/v0/" "%BUILDDIR%\llama-server-cuda_v13\CMakeCache.txt" >nul 2>&1
+  if not errorlevel 1 set "STALE_BUILD=1"
+)
+if "%STALE_BUILD%"=="1" (
+  echo   stale v0 CMake cache detected - removing build tree
+  REM rmdir /s /q cannot delete files whose name is a reserved Windows
+  REM device name ("nul" and friends); robocopy mirroring an empty directory
+  REM over the tree removes them as well.
+  set "EMPTYDIR=%TEMP%\bja_empty_build"
+  if not exist "%EMPTYDIR%" mkdir "%EMPTYDIR%" >nul 2>&1
+  robocopy "%EMPTYDIR%" "%BUILDDIR%" /MIR /NFL /NDL /NJH /NJS /NC /NS >nul 2>&1
+  rmdir /s /q "%BUILDDIR%" >nul 2>&1
+  if exist "%BUILDDIR%" (
+    echo   robocopy cleanup, second pass
+    robocopy "%EMPTYDIR%" "%BUILDDIR%" /MIR /NFL /NDL /NJH /NJS /NC /NS >nul 2>&1
+    rmdir /s /q "%BUILDDIR%" >nul 2>&1
+  )
+  if exist "%BUILDDIR%" (
+    echo ERROR: could not remove stale build tree %BUILDDIR%
+    echo        close any process holding it and retry.
+    exit /b 1
+  )
+  echo   removed %BUILDDIR%
+)
 
 echo.
 echo ============================================================
@@ -215,6 +305,8 @@ cmake -B "%BUILDDIR%" -S "%SRC%" -G Ninja ^
   "-DFETCHCONTENT_SOURCE_DIR_NVTX3=%NVTX_SRC:\=/%" ^
   "-DFETCHCONTENT_SOURCE_DIR_CUDNN=%CUDNNFE_SRC:\=/%" ^
   "-DFETCHCONTENT_SOURCE_DIR_DLFCN-WIN32=%DLFCN_SRC:\=/%" ^
+  "-DNCCL_INCLUDE_DIR=%NCCL_INCLUDE_DIR:\=/%" ^
+  "-DNCCL_LIB_DIR=%NCCL_LIB_DIR:\=/%" ^
   > "%LOGDIR%\configure.log" 2>&1
 
 if errorlevel 1 (
@@ -287,6 +379,17 @@ if exist "%SRC%\ollama.exe" (
 )
 echo   deployed
 
+REM nccl.dll must sit next to mlx.dll: the MLX NCCL backend loads it at
+REM runtime through the Windows loader, not through an explicit path.
+if exist "%DEPLOY%\lib\ollama\mlx_cuda_v13" (
+  copy /y "%NCCL_LIB_DIR%\nccl.dll" "%DEPLOY%\lib\ollama\mlx_cuda_v13\nccl.dll" >nul
+  if exist "%DEPLOY%\lib\ollama\mlx_cuda_v13\nccl.dll" (
+    echo   deployed nccl.dll
+  ) else (
+    echo   WARNING: could not deploy nccl.dll - MLX tensor parallel will not start
+  )
+)
+
 
 echo.
 echo ============================================================
@@ -310,6 +413,14 @@ if exist "%DEPLOY%\lib\ollama\mlx_cuda_v13\mlxc.dll" (
   echo   OK  mlx_cuda_v13\mlxc.dll
 ) else (
   echo   MISSING mlx_cuda_v13\mlxc.dll  ^(MLX likely failed to build^)
+)
+
+echo.
+echo -- nccl (MLX tensor parallel) --
+if exist "%DEPLOY%\lib\ollama\mlx_cuda_v13\nccl.dll" (
+  echo   OK  mlx_cuda_v13\nccl.dll
+) else (
+  echo   MISSING mlx_cuda_v13\nccl.dll  ^(MLX tensor parallel unavailable^)
 )
 dir /b "%DEPLOY%\lib\ollama\mlx_cuda_v13" 2>nul
 
