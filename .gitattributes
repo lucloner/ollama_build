@@ -12,3 +12,9 @@
 *.obj binary
 *.safetensors binary
 *.bin binary
+
+# Patch files must stay LF. git apply parses the hunk headers against the
+# file bytes, so a CRLF patch fails with "corrupt patch" or "does not apply".
+# Pin it here because core.autocrlf would otherwise rewrite them on checkout.
+*.patch text eol=lf
+*.diff text eol=lf
