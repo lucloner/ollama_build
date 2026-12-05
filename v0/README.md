@@ -57,7 +57,7 @@ D:\src\ollama_build\v0\
 | cudnn-frontend | `v1.16.0` | MLX 内部声明 |
 | dlfcn-win32 | `v1.4.2` | MLX 内部声明 |
 
-## ⚠️ 本目录内对源码的两处改动
+## ⚠️ 本目录内对源码的三处改动
 
 ### 1. `ollama\cmake\local.cmake`（约 613 行后）
 
@@ -96,6 +96,30 @@ using Seq = decltype(Lambda::make_seq(Shape{}));
 ```
 
 两个 `CompactLambda` 特化各加静态 `make_seq()`。这是 MLX 能在 Windows 上编过的关键。
+
+### 3. `ollama\model\renderers\renderer.go`（qwen3.5 / tev1 分支）
+
+给 `Qwen35Renderer` 打开 `alwaysRenderAssistantThinkBlock`：
+
+```go
+case "qwen3.5", "tev1":
+    renderer := &Qwen35Renderer{isThinking: true, alwaysRenderAssistantThinkBlock: true, emitEmptyThinkOnNoThink: true, useImgTags: RenderImgTags}
+```
+
+**为什么必须改**：qwen3.5 的生成轮 prefill 末尾总带 think block，但上游 chat template
+在回放已完成的 assistant 轮次时把它剥掉了。回放 prompt 与 KV cache 里的 token
+在第一个 assistant 轮次处**分叉**，破坏 prompt cache 的公共前缀匹配，runner 只能
+每次后续请求都退化成全量 prefill。
+
+**注意**：上游 fix 提交 `215629609` **不能直接 `git apply` 到 v0** —— v0 的 case 是
+`case "qwen3.5", "tev1":`，v9 是 `case "qwen3.5":`，上下文不匹配。上面的改动是
+**手工移植**的，并保留了 v0 特有的 `tev1` 合并语义（tev1 与 qwen3.5 共用同一个
+`Qwen35Renderer`，所以修复同时作用于两者）。
+
+回归测试在 `ollama\model\renderers\qwen35_test.go`
+（`TestQwen35RendererReplaysAssistantThinkBlock`）。
+
+完整分析见 [`docs\qwen35-think-block-cache-replay.md`](docs/qwen35-think-block-cache-replay.md)。
 
 ## 构建脚本做的事
 
@@ -143,5 +167,6 @@ Select-String -Path D:\src\ollama_build\v0\logs\build.log -Pattern "FAILED"
 
 ```powershell
 git -C D:\src\ollama_build\v0\ollama     checkout cmake/local.cmake
+git -C D:\src\ollama_build\v0\ollama     checkout model/renderers/renderer.go model/renderers/qwen35_test.go
 git -C D:\src\ollama_build\v0\cutlas     checkout main
 ```
