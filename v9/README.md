@@ -8,9 +8,10 @@
 ## 相对上游原版增加的特性
 
 本分支 `lucloner/v0.40.21/v9` 基于上游 `ollama v0.40.21`（`e0e730131`），
-比上游多 **5 个提交、36 个文件、+2355 行 / -120 行**：
+比上游多 **6 个提交、36 个文件、+2368 行 / -120 行**：
 
 ```
+21236e4fa cmake: forward the CUDA toolchain to the nested MLX build
 a737c4f7c llama/compat: pin the compat patches to LF line endings
 65f65e4bb llama/compat: regenerate the patches against the merged llama.cpp
 23c6fd4a4 llm: fall back to layer split for architectures llama.cpp cannot shard
@@ -111,16 +112,16 @@ D:\src\ollama_build\v9\
 ├── build_ollama_v9.bat         主构建脚本
 ├── build_openblas_local.bat    从源码编译 OpenBLAS（产物落在本目录）
 ├── ollama\                     ollama 源码（v0.40.21，已打 local.cmake 补丁）
-├── llama.cpp\                  b12973（ollama 0.40.21 锁定版）
-├── mlx\                        6a4891e5b
-├── mlx-c\                      a26f2d584（含 ollama 兼容补丁，4 个文件）
-├── cutlas\                     v4.4.2 + sm75 修复（分支 lucloner/TU102）
+├── llama.cpp\                  4ef14dc0（v9 分支 checkout）
+├── mlx\                        3e2274b2（分支 lucloner/mlx-v0.32.5-windows-nccl）
+├── mlx-c\                      6127cbab（mlx-c carry 补丁）
+├── cutlas\                     c58b0c81（分支 lucloner/TU102）
 ├── openblas\                   OpenBLAS 0.3.33 源码
 ├── openblas-build\             OpenBLAS CMake 构建树
 ├── openblas-out\               OpenBLAS install 输出
 ├── openblas-mlx\               已整形为 MLX 需要的布局
 ├── json\                       3.11.3
-├── cccl\                       v3.1.3
+├── cccl\                       v3.1.3（include/ 与 lib/ 直接摊平在 cccl/ 下）
 ├── fmt\                        12.1.0
 ├── NVTX\                       v3.1.1
 ├── cudnn-frontend\             v1.16.0
@@ -132,20 +133,20 @@ D:\src\ollama_build\v9\
 
 | 组件 | 版本 | 来源 |
 |---|---|---|
-| ollama | `v0.40.21`（`e0e7301`） | 本目录 |
-| llama.cpp | **`b12973`** | `ollama\LLAMA_CPP_VERSION` |
-| MLX | `6a4891e5b` | `ollama\MLX_VERSION` |
-| MLX-C | `a26f2d584` | `ollama\MLX_C_VERSION` |
-| CUTLASS | `v4.4.2` + sm75 修复 | `mlx\backend\cuda\CMakeLists.txt:356` |
-| OpenBLAS | `v0.3.33` | MLX 内部声明 |
-| json | `3.11.3` | MLX 内部声明 |
-| cccl | `v3.1.3` | MLX 内部声明 |
-| fmt | `12.1.0` | MLX 内部声明 |
-| NVTX | `v3.1.1` | MLX 内部声明 |
-| cudnn-frontend | `v1.16.0` | MLX 内部声明 |
-| dlfcn-win32 | `v1.4.2` | MLX 内部声明 |
+| ollama | `21236e4f`（上游 `e0e7301` + 6 个提交） | v9 分支 gitlink |
+| llama.cpp | `4ef14dc0`（ollama 锁定 `b12973`，v9 另合并 upstream master） | v9 分支 gitlink |
+| MLX | `3e2274b2`（ollama 锁定 `6a4891e5b`，v9 另带 NCCL 后端） | v9 分支 gitlink |
+| MLX-C | `6127cbab`（ollama 锁定 `a26f2d584`） | v9 分支 gitlink |
+| CUTLASS | `c58b0c81`（v4.4.2 + sm75 修复） | v9 分支 gitlink |
+| OpenBLAS | `62bcfb0d`（v0.3.33） | v9 分支 gitlink |
+| json | `880b3b2b`（3.11.3） | v9 分支 gitlink |
+| cccl | `v3.1.3`（摊平在 `cccl/` 下） | v9 分支树 |
+| fmt | `407c905e`（12.1.0） | v9 分支 gitlink |
+| NVTX | `6230bdf7`（v3.1.1） | v9 分支 gitlink |
+| cudnn-frontend | `be6c079b`（v1.16.0） | v9 分支 gitlink |
+| dlfcn-win32 | `3b52e651`（v1.4.2） | v9 分支 gitlink |
 
-## ⚠️ 本目录内对源码的三处改动
+## ⚠️ 本目录内对源码的两处改动
 
 ### 1. `ollama\cmake\local.cmake`（约 613 行后）
 

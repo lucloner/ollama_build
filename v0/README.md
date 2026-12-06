@@ -8,7 +8,7 @@
 ## 相对上游原版增加的特性
 
 本分支 `lucloner/v0.40.21/v0` 基于上游 `ollama v0.40.21`（`e0e730131`），
-比上游多 **2 个提交、3 个文件、+82 行**：
+比上游多 **2 个提交、3 个文件、+82 行 / -1 行**：
 
 ```
 cd8d1a5ef model/renderers: always render the qwen3.5 assistant think block on history replay
@@ -46,10 +46,10 @@ D:\src\ollama_build\v0\
 ├── build_ollama_v0.bat         主构建脚本
 ├── build_openblas_local.bat    从源码编译 OpenBLAS（产物落在本目录）
 ├── ollama\                     ollama 源码（v0.40.21，已打 local.cmake 补丁）
-├── llama.cpp\                  b12973（ollama 0.40.21 锁定版）
+├── llama.cpp\                  1c0ffc1a（ollama 锁定 `b12973`）
 ├── mlx\                        6a4891e5b
-├── mlx-c\                      a26f2d584（含 ollama 兼容补丁，4 个文件）
-├── cutlas\                     v4.4.2 + sm75 修复（分支 lucloner/TU102）
+├── mlx-c\                      6127cbab（mlx-c carry 补丁）
+├── cutlas\                     c58b0c81（分支 lucloner/TU102）
 ├── openblas\                   OpenBLAS 0.3.33 源码
 ├── openblas-build\             OpenBLAS CMake 构建树
 ├── openblas-out\               OpenBLAS install 输出
@@ -67,18 +67,18 @@ D:\src\ollama_build\v0\
 
 | 组件 | 版本 | 来源 |
 |---|---|---|
-| ollama | `v0.40.21`（`e0e7301`） | 本目录 |
-| llama.cpp | **`b12973`** | `ollama\LLAMA_CPP_VERSION` |
-| MLX | `6a4891e5b` | `ollama\MLX_VERSION` |
-| MLX-C | `a26f2d584` | `ollama\MLX_C_VERSION` |
-| CUTLASS | `v4.4.2` + sm75 修复 | `mlx\backend\cuda\CMakeLists.txt:356` |
-| OpenBLAS | `v0.3.33` | MLX 内部声明 |
-| json | `3.11.3` | MLX 内部声明 |
-| cccl | `v3.1.3` | MLX 内部声明 |
-| fmt | `12.1.0` | MLX 内部声明 |
-| NVTX | `v3.1.1` | MLX 内部声明 |
-| cudnn-frontend | `v1.16.0` | MLX 内部声明 |
-| dlfcn-win32 | `v1.4.2` | MLX 内部声明 |
+| ollama | `cd8d1a5e`（上游 `e0e7301` + 2 个提交） | v0 分支 gitlink |
+| llama.cpp | `1c0ffc1a`（ollama 锁定 `b12973`） | v0 分支 gitlink |
+| MLX | `6a4891e5b` | v0 分支 gitlink |
+| MLX-C | `6127cbab`（ollama 锁定 `a26f2d584`） | v0 分支 gitlink |
+| CUTLASS | `c58b0c81`（v4.4.2 + sm75 修复） | v0 分支 gitlink |
+| OpenBLAS | `62bcfb0d`（v0.3.33） | v0 分支 gitlink |
+| json | `880b3b2b`（3.11.3） | v0 分支 gitlink |
+| cccl | `v3.1.3`（摊平在 `cccl/` 下） | v0 分支树 |
+| fmt | `407c905e`（12.1.0） | v0 分支 gitlink |
+| NVTX | `6230bdf7`（v3.1.1） | v0 分支 gitlink |
+| cudnn-frontend | `be6c079b`（v1.16.0） | v0 分支 gitlink |
+| dlfcn-win32 | `3b52e651`（v1.4.2） | v0 分支 gitlink |
 
 ## ⚠️ 本目录内对源码的三处改动
 
