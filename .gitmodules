@@ -1,62 +1,40 @@
-[submodule "v0/ollama"]
-	path = v0/ollama
+[submodule "ollama"]
+	path = ollama
 	url = https://github.com/lucloner/ollama
-[submodule "v0/openblas"]
-	path = v0/openblas
-	url = https://github.com/OpenMathLib/OpenBLAS/
-[submodule "v0/NVTX"]
-	path = v0/NVTX
-	url = https://github.com/NVIDIA/NVTX.git
-[submodule "v0/mlx"]
-	path = v0/mlx
-	url = https://github.com/ml-explore/mlx.git
-[submodule "v0/mlx-c"]
-	path = v0/mlx-c
-	url = https://github.com/lucloner/mlx-c.git
-[submodule "v0/llama.cpp"]
-	path = v0/llama.cpp
-	url = https://github.com/lucloner/llama.cpp.git
-[submodule "v0/cudnn-frontend"]
-	path = v0/cudnn-frontend
-	url = https://github.com/NVIDIA/cudnn-frontend.git
-[submodule "v0/cutlas"]
-	path = v0/cutlas
-	url = https://github.com/lucloner/cutlass.git
-[submodule "v0/fmt"]
-	path = v0/fmt
-	url = https://github.com/fmtlib/fmt.git
-[submodule "v0/dlfcn-win32"]
-	path = v0/dlfcn-win32
-	url = https://github.com/dlfcn-win32/dlfcn-win32.git
 
-[submodule "v9/ollama"]
-	path = v9/ollama
-	url = https://github.com/lucloner/ollama
-[submodule "v9/openblas"]
-	path = v9/openblas
+[submodule "openblas"]
+	path = openblas
 	url = https://github.com/OpenMathLib/OpenBLAS/
-[submodule "v9/NVTX"]
-	path = v9/NVTX
+
+[submodule "NVTX"]
+	path = NVTX
 	url = https://github.com/NVIDIA/NVTX.git
-[submodule "v9/mlx"]
-	path = v9/mlx
+
+[submodule "mlx"]
+	path = mlx
 	url = https://github.com/lucloner/mlx.git
 	branch = lucloner/mlx-v0.32.5-windows-nccl
-[submodule "v9/mlx-c"]
-	path = v9/mlx-c
+
+[submodule "mlx-c"]
+	path = mlx-c
 	url = https://github.com/lucloner/mlx-c.git
-[submodule "v9/llama.cpp"]
-	path = v9/llama.cpp
+
+[submodule "llama.cpp"]
+	path = llama.cpp
 	url = https://github.com/lucloner/llama.cpp.git
-[submodule "v9/cudnn-frontend"]
-	path = v9/cudnn-frontend
+
+[submodule "cudnn-frontend"]
+	path = cudnn-frontend
 	url = https://github.com/NVIDIA/cudnn-frontend.git
-[submodule "v9/cutlas"]
-	path = v9/cutlas
+
+[submodule "cutlas"]
+	path = cutlas
 	url = https://github.com/lucloner/cutlass.git
-[submodule "v9/fmt"]
-	path = v9/fmt
+
+[submodule "fmt"]
+	path = fmt
 	url = https://github.com/fmtlib/fmt.git
-[submodule "v9/dlfcn-win32"]
-	path = v9/dlfcn-win32
+
+[submodule "dlfcn-win32"]
+	path = dlfcn-win32
 	url = https://github.com/dlfcn-win32/dlfcn-win32.git
