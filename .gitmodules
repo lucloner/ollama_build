@@ -1,32 +1,32 @@
 [submodule "v0/ollama"]
-	path = v0/ollama
+	path = ollama
 	url = https://github.com/lucloner/ollama
 [submodule "v0/openblas"]
-	path = v0/openblas
+	path = openblas
 	url = https://github.com/OpenMathLib/OpenBLAS/
 [submodule "v0/NVTX"]
-	path = v0/NVTX
+	path = NVTX/NVTX
 	url = https://github.com/NVIDIA/NVTX.git
 [submodule "v0/mlx"]
-	path = v0/mlx
+	path = mlx
 	url = https://github.com/ml-explore/mlx.git
 [submodule "v0/mlx-c"]
-	path = v0/mlx-c
+	path = mlx-c
 	url = https://github.com/lucloner/mlx-c.git
 [submodule "v0/llama.cpp"]
-	path = v0/llama.cpp
+	path = llama.cpp
 	url = https://github.com/lucloner/llama.cpp.git
 [submodule "v0/cudnn-frontend"]
-	path = v0/cudnn-frontend
+	path = cudnn-frontend
 	url = https://github.com/NVIDIA/cudnn-frontend.git
 [submodule "v0/cutlas"]
-	path = v0/cutlas
+	path = cutlas
 	url = https://github.com/lucloner/cutlass.git
 [submodule "v0/fmt"]
-	path = v0/fmt
+	path = fmt
 	url = https://github.com/fmtlib/fmt.git
 [submodule "v0/dlfcn-win32"]
-	path = v0/dlfcn-win32
+	path = dlfcn-win32
 	url = https://github.com/dlfcn-win32/dlfcn-win32.git
 
 [submodule "v9/ollama"]
