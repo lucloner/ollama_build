@@ -5,6 +5,29 @@
 **完全自包含**：所有源码、依赖、构建产物都在 `D:\src\ollama_build\v0` 内。
 除已安装的工具链外，不读取任何 `D:\src` 之外的源码。
 
+## 相对上游原版增加的特性
+
+本分支 `lucloner/v0.40.21/v0` 基于上游 `ollama v0.40.21`（`e0e730131`），
+比上游多 **2 个提交、3 个文件、+82 行**：
+
+```
+cd8d1a5ef model/renderers: always render the qwen3.5 assistant think block on history replay
+7e528abaa cmake:
+```
+
+| 特性 | 位置 | 说明 |
+|---|---|---|
+| **qwen3.5 历史回放保留 think block** | `model/renderers/renderer.go` | 给 `Qwen35Renderer` 打开 `alwaysRenderAssistantThinkBlock`，同时作用于 `qwen3.5` 与 `tev1`（两者共用同一 renderer） |
+| **prompt cache 公共前缀不再分叉** | 同上 | 修复后回放 prompt 与 KV cache 中的 token 在首个 assistant 轮次处对齐，runner 不再每次退化成全量 prefill |
+| **回归测试** | `model/renderers/qwen35_test.go` | `TestQwen35RendererReplaysAssistantThinkBlock` 覆盖上述行为 |
+| **离线依赖转发白名单** | `cmake/local.cmake` | 嵌套 MLX 构建转发 10 个 `FETCHCONTENT_SOURCE_DIR_*` / `MLX_USE_CCACHE`，使 MLX 的依赖全部走本地 vendored 副本，不联网 |
+
+> 注：上游的对应修复提交 `215629609` **不能直接 `git apply` 到本分支** —— 本分支的
+> case 是 `case "qwen3.5", "tev1":`，上游是 `case "qwen3.5":`，上下文不匹配。
+> 此处是**手工移植**，并保留了 v0 特有的 `tev1` 合并语义。
+
+完整分析见 [`docs\qwen35-think-block-cache-replay.md`](docs/qwen35-think-block-cache-replay.md)。
+
 ## 怎么跑
 
 ```powershell

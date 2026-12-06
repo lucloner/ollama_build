@@ -45,7 +45,7 @@ echo  ollama v0
 echo ============================================================
 echo   exe    : %EXE%
 echo   models : %MODELS%
-echo   listen : 127.0.0.1:%PORT%
+echo   listen : 0.0.0.0:%PORT%
 echo   log    : %LOGDIR%\serve_%PORT%.log
 echo.
 echo   Press Ctrl+C to stop.
@@ -53,12 +53,11 @@ echo ============================================================
 echo.
 
 REM Keep the two backends discoverable and point at the shared model store.
-set "OLLAMA_HOST=127.0.0.1:%PORT%"
 set "OLLAMA_MODELS=%MODELS%"
 set "OLLAMA_KEEP_ALIVE=10m"
 set "OLLAMA_CLOUD=1"
 set "OLLAMA_NO_CLOUD="
-set "OLLAMA_HOST=0.0.0.0:11434"
+set "OLLAMA_HOST=0.0.0.0:%PORT%"
 set "OLLAMA_NUM_PARALLEL=1"
 set "OLLAMA_FLASH_ATTENTION=1"
 set "OLLAMA_KV_CACHE_TYPE=q8_0"

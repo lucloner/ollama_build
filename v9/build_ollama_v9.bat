@@ -209,6 +209,25 @@ for %%D in (openblas json cccl fmt nvtx3 cudnn dlfcn-win32) do (
   )
 )
 
+REM The nested MLX tree is configured by an ExternalProject whose CONFIGURE_COMMAND
+REM carries the FETCHCONTENT_SOURCE_DIR_* overrides. That step is stamp-guarded:
+REM while the "ollama-mlx-cuda_v13-configure" stamp exists, ninja skips the
+REM configure step entirely and only the stamp-less
+REM "cmake --regenerate-during-build" rule runs, which passes no -D at all. The
+REM nested cache then keeps empty FETCHCONTENT_SOURCE_DIR_* values, MLX falls
+REM back to downloading OpenBLAS-0.3.33-x64.zip from GitHub release-assets, and
+REM that download fails on this host with an HTTP/2 PROTOCOL_ERROR.
+REM Dropping the configure stamp forces the guarded step to re-run, so the
+REM overrides reach the nested cache and the local sources are used instead.
+set "MLX_STAMP=%BUILDDIR%\ollama-mlx-cuda_v13-prefix\src\ollama-mlx-cuda_v13-stamp"
+if exist "%MLX_STAMP%\ollama-mlx-cuda_v13-configure" (
+  del /f /q "%MLX_STAMP%\ollama-mlx-cuda_v13-configure" >nul 2>&1
+  echo   cleared MLX configure stamp (forces re-configure with local source overrides)
+)
+if exist "%MLX_STAMP%\ollama-mlx-cuda_v13-build" (
+  del /f /q "%MLX_STAMP%\ollama-mlx-cuda_v13-build" >nul 2>&1
+)
+
 REM The MLX nested build decides at configure time whether the NCCL backend
 REM is available. If it was configured before the NCCL arguments were added,
 REM the cache has no NCCL_* entries and find_package(NCCL) stays false, so the
